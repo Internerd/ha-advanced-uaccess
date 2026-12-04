@@ -127,7 +127,7 @@
         "state_attributes": {
           "event_type": {
             "state": {
-              "incoming": "Eingehend",
+              "ring": "Klingeln",
               "accepted": "Angenommen",
               "rejected": "Abgelehnt",
               "missed": "Verpasst",

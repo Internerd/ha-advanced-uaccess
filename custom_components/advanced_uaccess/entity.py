@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -26,12 +28,17 @@ def caller_device_info(caller: Caller) -> DeviceInfo:
     )
 
 
-def _via(caller: Caller, caller_device_id: str | None) -> DeviceInfo:
+def _via(caller: Caller, caller_device_id: str | None) -> dict[str, Any]:
+    """Link to the intercom device, as plain keyword arguments for DeviceInfo.
+
+    A plain dict, not a DeviceInfo: HA 2026.12 made DeviceInfo a dataclass and
+    deprecated unpacking it with ** (stops working in 2027.12).
+    """
     if not _USE_VIA_DEVICE_ID:
-        return DeviceInfo(via_device=(DOMAIN, caller.id))
+        return {"via_device": (DOMAIN, caller.id)}
     if caller_device_id:
-        return DeviceInfo(via_device_id=caller_device_id)  # type: ignore[typeddict-unknown-key]
-    return DeviceInfo()
+        return {"via_device_id": caller_device_id}
+    return {}
 
 
 def target_device_info(

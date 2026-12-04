@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-04
+
+### Changed
+
+- **Breaking:** The event entity **Call** fires `ring` instead of `incoming` for a new call. Home Assistant requires doorbell event entities to offer the standard type `ring`; without it, it logs a warning, and from Home Assistant 2027.4 it stops working. Automations that trigger on the event entity with `incoming` must use `ring`. The Home Assistant event `advanced_uaccess_call`, the `status` attribute and the "Last call" sensor still use `incoming`.
+
+### Fixed
+
+- Intercom devices are registered with `async_get_or_create_from_info` on Home Assistant versions that have it. Unpacking a `DeviceInfo` into `async_get_or_create` is deprecated since Home Assistant 2026.12 and stops working in 2027.12. Room and doorbell-call devices no longer unpack a `DeviceInfo` either.
+- Devices of rooms that no longer exist are removed with `async_remove_device`. `async_update_device(remove_config_entry_id=...)` is deprecated and stops working in Home Assistant 2027.8.
+
 ## [0.2.1] - 2026-10-17
 
 ### Fixed
@@ -49,6 +60,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Diagnostics with redaction.
 - English and German translations.
 
+[0.3.0]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.1.1...v0.1.2

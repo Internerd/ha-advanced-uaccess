@@ -104,7 +104,7 @@ Das Gerät Türklingelruf und jedes Raum-Gerät haben:
 
 Mit aktiver Anruf-Verfolgung (Standard) gibt es außerdem:
 
-- pro Raum und für den Türklingelruf eine **Event-Entität „Anruf“**. Ihre Ereignistypen sind `incoming`, `accepted`, `rejected`, `missed`, `canceled` und `ended`. `ended` heißt: Ein angenommener Anruf wurde aufgelegt. In den Attributen stehen unter anderem Raum, Status, wer angenommen hat und die Zeit.
+- pro Raum und für den Türklingelruf eine **Event-Entität „Anruf“**. Ihre Ereignistypen sind `ring`, `accepted`, `rejected`, `missed`, `canceled` und `ended`. `ring` ist ein neuer Anruf (der Standard-Türklingeltyp von Home Assistant); `ended` heißt: Ein angenommener Anruf wurde aufgelegt. In den Attributen stehen unter anderem Raum, Status, wer angenommen hat und die Zeit.
 - pro Intercom einen **Sensor „Letzter Anruf“**. Sein Zustand ist der Raum, bei dem zuletzt geklingelt wurde. In den Attributen stehen Status, Beginn, Ende und wer angenommen hat.
 
 Jede Änderung eines Anrufs löst zusätzlich das HA-Ereignis `advanced_uaccess_call` aus, z. B. für Automationen.
