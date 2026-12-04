@@ -44,6 +44,12 @@ CALL_EVENT_TYPES = [
     CALL_ENDED,
 ]
 
+# Event types of the Call event entity. A doorbell event entity must offer the
+# standard type "ring" (DoorbellEventType.RING; a warning since HA 2026.x, an
+# error from 2027.4), so it fires "ring" where the bus event says "incoming".
+EVENT_RING = "ring"
+EVENT_ENTITY_TYPES = [EVENT_RING, *(t for t in CALL_EVENT_TYPES if t != CALL_INCOMING)]
+
 POLL_INTERVAL = timedelta(seconds=15)
 LOOKBACK = timedelta(minutes=5)
 SEEN_TTL = timedelta(hours=25)

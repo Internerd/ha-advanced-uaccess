@@ -72,9 +72,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: AccessConfigEntry) -> bo
         registry = dr.async_get(hass)
         valid: set[str] = set()
         for caller in coordinator.data.callers.values():
-            device = registry.async_get_or_create(
-                config_entry_id=entry.entry_id, **caller_device_info(caller)
-            )
+            device = _get_or_create_device(registry, entry.entry_id, caller_device_info(caller))
             coordinator.caller_device_ids[caller.id] = device.id
             valid.add(caller.id)
             valid.add(f"{caller.id}_{DIRECT_CALL}")
@@ -82,7 +80,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: AccessConfigEntry) -> bo
         for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
             ids = {i[1] for i in device.identifiers if i[0] == DOMAIN}
             if ids and not ids & valid:
-                registry.async_update_device(device.id, remove_config_entry_id=entry.entry_id)
+                # Our devices only belong to this entry, so remove them outright.
+                # async_update_device(remove_config_entry_id=...) is deprecated
+                # (stops working in HA 2027.8).
+                registry.async_remove_device(device.id)
 
     _sync_devices()
 
@@ -102,6 +103,20 @@ async def async_setup_entry(hass: HomeAssistant, entry: AccessConfigEntry) -> bo
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+def _get_or_create_device(
+    registry: dr.DeviceRegistry, entry_id: str, info: dr.DeviceInfo
+) -> dr.DeviceEntry:
+    """Register a device from a DeviceInfo.
+
+    HA 2026.12 added async_get_or_create_from_info and deprecated unpacking a
+    DeviceInfo into async_get_or_create (stops working in 2027.12). Older
+    versions only have async_get_or_create, where DeviceInfo is a plain dict.
+    """
+    if hasattr(registry, "async_get_or_create_from_info"):
+        return registry.async_get_or_create_from_info(config_entry_id=entry_id, device_info=info)
+    return registry.async_get_or_create(config_entry_id=entry_id, **info)
 
 
 async def _async_reload(hass: HomeAssistant, entry: AccessConfigEntry) -> None:

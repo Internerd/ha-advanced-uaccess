@@ -127,7 +127,7 @@
         "state_attributes": {
           "event_type": {
             "state": {
-              "incoming": "Incoming",
+              "ring": "Ring",
               "accepted": "Accepted",
               "rejected": "Rejected",
               "missed": "Missed",

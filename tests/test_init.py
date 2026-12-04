@@ -221,3 +221,26 @@ async def test_user_receivers_option(hass: HomeAssistant, fake_client: FakeClien
     assert hass.states.get(_switch(hass, ROOM_A, "admin", USER_ALICE)).state == "off"
     # Bob still has a switch where he is attached.
     assert hass.states.get(_switch(hass, ROOM_B, "admin", USER_BOB)).state == "on"
+
+
+def test_get_or_create_device_prefers_from_info() -> None:
+    """HA 2026.12+: the DeviceInfo goes to async_get_or_create_from_info, not unpacked."""
+    from unittest.mock import MagicMock
+
+    from homeassistant.helpers.device_registry import DeviceInfo
+
+    from custom_components.advanced_uaccess import _get_or_create_device
+
+    info = DeviceInfo(identifiers={(DOMAIN, CALLER_ID)}, name="Main Gate")
+    registry = MagicMock(spec=["async_get_or_create", "async_get_or_create_from_info"])
+    _get_or_create_device(registry, "entry", info)
+    registry.async_get_or_create_from_info.assert_called_once_with(
+        config_entry_id="entry", device_info=info
+    )
+    registry.async_get_or_create.assert_not_called()
+
+    old_registry = MagicMock(spec=["async_get_or_create"])
+    _get_or_create_device(old_registry, "entry", info)
+    old_registry.async_get_or_create.assert_called_once_with(
+        config_entry_id="entry", identifiers={(DOMAIN, CALLER_ID)}, name="Main Gate"
+    )

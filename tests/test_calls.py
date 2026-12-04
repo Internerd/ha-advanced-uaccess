@@ -94,6 +94,24 @@ async def test_call_flow(hass: HomeAssistant, fake_client: FakeClient) -> None:
     room_event = _entity(hass, "event", f"{CALLER_ID}_{ROOM_B}_call")
     direct_event = _entity(hass, "event", f"{CALLER_ID}_direct_call")
     assert hass.states.get(room_event).state == "unknown"
+    # Doorbell event entities must offer the standard type "ring" (HA 2027.4).
+    assert hass.states.get(room_event).attributes["event_types"] == [
+        "ring",
+        "accepted",
+        "rejected",
+        "missed",
+        "canceled",
+        "ended",
+    ]
+    room_types: list[str] = []
+    hass.bus.async_listen(
+        "state_changed",
+        lambda ev: (
+            ev.data["entity_id"] == room_event
+            and ev.data["new_state"] is not None
+            and room_types.append(ev.data["new_state"].attributes.get("event_type"))
+        ),
+    )
 
     fake_client.ring_events += [
         ring_event(
@@ -126,6 +144,7 @@ async def test_call_flow(hass: HomeAssistant, fake_client: FakeClient) -> None:
     await hass.async_block_till_done()
 
     assert [e.data["type"] for e in bus] == ["incoming", "accepted", "ended"]
+    assert room_types == ["ring", "accepted", "ended"]
     assert bus[1].data["answered_by"] == "Bob Example"
     state = hass.states.get(room_event)
     assert state.attributes["event_type"] == "ended"

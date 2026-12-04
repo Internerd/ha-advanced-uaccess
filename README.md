@@ -129,7 +129,7 @@ The doorbell call device and every room device have:
 
 With call tracking enabled (default) there are also:
 
-- per room and for the doorbell call: an **event entity "Call"**. Its event types are `incoming`, `accepted`, `rejected`, `missed`, `canceled` and `ended`. `ended` means an accepted call was hung up. Attributes: `room_id`, `room_name`, `call_id`, `status`, `answered_by`, `answered_by_type`, `started`, `time`, `thumbnail_url`.
+- per room and for the doorbell call: an **event entity "Call"**. Its event types are `ring`, `accepted`, `rejected`, `missed`, `canceled` and `ended`. `ring` is a new call (the standard doorbell event type of Home Assistant); `ended` means an accepted call was hung up. Attributes: `room_id`, `room_name`, `call_id`, `status`, `answered_by`, `answered_by_type`, `started`, `time`, `thumbnail_url`.
 - per intercom: a **sensor "Last call"**. Its state is the room that was rung last. Attributes: `status`, `started`, `ended`, `answered_by`, `call_id`.
 
 Switch attributes: `caller_id`, `room_id` (`direct` for the doorbell call), `receiver_type`,

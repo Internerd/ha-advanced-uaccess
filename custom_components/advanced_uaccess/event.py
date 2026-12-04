@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .calls import CALL_EVENT_TYPES, Call
+from .calls import CALL_INCOMING, EVENT_ENTITY_TYPES, EVENT_RING, Call
 from .coordinator import AccessConfigEntry, AccessCoordinator
 from .entity import TargetEntity
 
@@ -47,7 +47,7 @@ class CallEvent(TargetEntity, EventEntity):
 
     _attr_translation_key = "call"
     _attr_device_class = EventDeviceClass.DOORBELL
-    _attr_event_types = CALL_EVENT_TYPES
+    _attr_event_types = EVENT_ENTITY_TYPES
 
     def __init__(self, coordinator: AccessCoordinator, caller_id: str, target_id: str) -> None:
         """Initialize the event entity."""
@@ -65,5 +65,7 @@ class CallEvent(TargetEntity, EventEntity):
     def _on_call(self, kind: str, call: Call, data: dict[str, Any]) -> None:
         if call.caller_id != self.caller_id or call.target_id != self.target_id:
             return
-        self._trigger_event(kind, data)
+        # Doorbell event entities must use the standard type "ring" for a new
+        # call (required from HA 2027.4); the bus event keeps "incoming".
+        self._trigger_event(EVENT_RING if kind == CALL_INCOMING else kind, data)
         self.async_write_ha_state()
