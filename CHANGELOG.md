@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-25
+
+### Fixed
+
+- The tag `v0.3.0` pointed to the code of 0.2.1, so installing 0.3.0 did not deliver its changes. 0.3.1 contains everything listed under 0.3.0, including the **breaking** change from `incoming` to `ring` on the event entity **Call**.
+
 ## [0.3.0] - 2026-12-04
 
 ### Changed
@@ -60,6 +66,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Diagnostics with redaction.
 - English and German translations.
 
+[0.3.1]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.2.1...v0.3.1
 [0.3.0]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/internerd/ha-advanced-uaccess/compare/v0.1.2...v0.2.0

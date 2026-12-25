@@ -39,6 +39,16 @@ def _switch(hass: HomeAssistant, target: str, rtype: str, rid: str) -> str:
     return entity_id
 
 
+def _device(hass: HomeAssistant, identifier: str) -> dr.DeviceEntry | None:
+    """Find a device by identifier (async_get_device is deprecated in HA 2026.x)."""
+    registry = dr.async_get(hass)
+    for entry in hass.config_entries.async_entries(DOMAIN):
+        for device in dr.async_entries_for_config_entry(registry, entry.entry_id):
+            if (DOMAIN, identifier) in device.identifiers:
+                return device
+    return None
+
+
 async def test_setup_creates_entities(
     hass: HomeAssistant, fake_client: FakeClient, config_entry: MockConfigEntry
 ) -> None:
@@ -64,12 +74,11 @@ async def test_setup_creates_entities(
         is None
     )
 
-    devices = dr.async_get(hass)
-    assert devices.async_get_device({(DOMAIN, CALLER_ID)}).name == "Main Gate"
-    assert devices.async_get_device({(DOMAIN, f"{CALLER_ID}_{ROOM_A}")}).name == "1 Alice"
-    caller_device = devices.async_get_device({(DOMAIN, CALLER_ID)})
-    room_device = devices.async_get_device({(DOMAIN, f"{CALLER_ID}_{ROOM_A}")})
-    direct_device = devices.async_get_device({(DOMAIN, f"{CALLER_ID}_direct")})
+    assert _device(hass, CALLER_ID).name == "Main Gate"
+    assert _device(hass, f"{CALLER_ID}_{ROOM_A}").name == "1 Alice"
+    caller_device = _device(hass, CALLER_ID)
+    room_device = _device(hass, f"{CALLER_ID}_{ROOM_A}")
+    direct_device = _device(hass, f"{CALLER_ID}_direct")
     assert room_device.via_device_id == caller_device.id
     assert direct_device.via_device_id == caller_device.id
 
@@ -194,7 +203,7 @@ async def test_services(
 
     await hass.services.async_call(DOMAIN, "delete_room", {"room_id": room_id}, blocking=True)
     await hass.async_block_till_done()
-    assert dr.async_get(hass).async_get_device({(DOMAIN, f"{CALLER_ID}_{room_id}")}) is None
+    assert _device(hass, f"{CALLER_ID}_{room_id}") is None
 
     with pytest.raises(ServiceValidationError):
         await hass.services.async_call(DOMAIN, "delete_room", {"room_id": "nope"}, blocking=True)

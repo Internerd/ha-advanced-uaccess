@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
@@ -104,14 +104,14 @@ async def test_call_flow(hass: HomeAssistant, fake_client: FakeClient) -> None:
         "ended",
     ]
     room_types: list[str] = []
-    hass.bus.async_listen(
-        "state_changed",
-        lambda ev: (
-            ev.data["entity_id"] == room_event
-            and ev.data["new_state"] is not None
-            and room_types.append(ev.data["new_state"].attributes.get("event_type"))
-        ),
-    )
+
+    # @callback keeps the order; other listeners run in the executor.
+    @callback
+    def _record_type(event: Event) -> None:
+        if event.data["entity_id"] == room_event and event.data["new_state"] is not None:
+            room_types.append(event.data["new_state"].attributes.get("event_type"))
+
+    hass.bus.async_listen("state_changed", _record_type)
 
     fake_client.ring_events += [
         ring_event(
